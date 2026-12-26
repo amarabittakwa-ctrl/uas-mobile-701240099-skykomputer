@@ -32,6 +32,7 @@ jobs:
           flutter create --platforms=android --org id.skykomputer --project-name skykomputer .
           sed -i 's/android:label="skykomputer"/android:label="Skykomputer"/' android/app/src/main/AndroidManifest.xml
           grep -n 'android:label' android/app/src/main/AndroidManifest.xml
+          rm -rf test
 
       - name: Install dependencies
         run: flutter pub get
