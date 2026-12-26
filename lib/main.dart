@@ -678,8 +678,8 @@ class _HeroPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const RichText(
-          text: TextSpan(
+        RichText(
+          text: const TextSpan(
             style: TextStyle(
               color: Colors.white,
               fontSize: 30,
