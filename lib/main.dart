@@ -407,7 +407,7 @@ class ProductCard extends StatelessWidget {
               height: 105,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: product.color.withOpacity(0.12),
+                color: product.color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(product.icon, size: 64, color: product.color),
@@ -606,7 +606,7 @@ class _CartPageState extends State<CartPage> {
                         color: Colors.white,
                         child: ListTile(
                           leading: CircleAvatar(
-                            backgroundColor: product.color.withOpacity(0.14),
+                            backgroundColor: product.color.withValues(alpha: 0.14),
                             child: Icon(product.icon, color: product.color),
                           ),
                           title: Text(
@@ -706,7 +706,7 @@ class _CartPageState extends State<CartPage> {
                               ),
                               const SizedBox(height: 14),
                               DropdownButtonFormField<String>(
-                                value: _paymentMethod,
+                                initialValue: _paymentMethod,
                                 decoration: const InputDecoration(
                                   labelText: 'Metode pembayaran',
                                   prefixIcon: Icon(Icons.payment),
