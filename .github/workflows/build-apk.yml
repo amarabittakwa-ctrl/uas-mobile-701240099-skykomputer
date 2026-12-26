@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -51,3 +51,13 @@ jobs:
         with:
           name: Skykomputer_701240099_v1.0.0
           path: Skykomputer_701240099_v1.0.0.apk
+
+      - name: Publish GitHub Release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Skykomputer v1.0.0
+          body: |
+            Aplikasi pemesanan Skykomputer oleh Amara Bittakwa (701240099), kelas SI 5D.
+            APK release untuk UAS Pemrograman Mobile.
+          files: Skykomputer_701240099_v1.0.0.apk
