@@ -133,16 +133,20 @@ def main():
         scroll_down(page, 500)
         shot(page, "04-checkout.png")
 
-        # 5. Pesanan berhasil.
-        scroll_down(page, 700)
-        wait_snackbar_gone(page)
+        # 5. Pesanan berhasil. Gulir sampai paling bawah lalu klik tombol
+        # pada koordinatnya (tombol berada di bawah panel total).
+        scroll_down(page, 2000)
+        page.wait_for_timeout(800)
         for attempt in range(3):
-            click_text(page, "Pesan Sekarang")
+            page.mouse.click(195, 789)
             page.wait_for_timeout(1500)
             if any("Pesanan Berhasil" in t for t in semantics_texts(page)):
                 break
             print(f"dialog belum muncul, percobaan {attempt + 1}", flush=True)
-            scroll_down(page, 300)
+            click_text(page, "Pesan Sekarang")
+            page.wait_for_timeout(1500)
+            if any("Pesanan Berhasil" in t for t in semantics_texts(page)):
+                break
         shot(page, "05-pesanan-berhasil.png")
 
         browser.close()
