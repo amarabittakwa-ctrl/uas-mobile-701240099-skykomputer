@@ -30,12 +30,12 @@ def semantics_texts(page):
     )
 
 
-def click_text(page, text, exact=False, timeout=15000):
+def click_text(page, text, exact=False, timeout=15000, index=0):
     """Klik elemen semantics yang teks/aria-label-nya mengandung `text`."""
     deadline = time.time() + timeout / 1000
     while time.time() < deadline:
         clicked = page.evaluate(
-            """([text, exact]) => {
+            """([text, exact, index]) => {
                 const els = Array.from(document.querySelectorAll('flt-semantics'));
                 const match = els.filter(e => {
                     const t = (e.getAttribute('aria-label') || e.textContent || '').trim();
@@ -44,11 +44,12 @@ def click_text(page, text, exact=False, timeout=15000):
                 // Elemen paling spesifik = teks terpendek.
                 match.sort((a, b) =>
                     (a.textContent || '').length - (b.textContent || '').length);
-                if (!match.length) return false;
-                match[0].click();
+                const el = match[index] || match[0];
+                if (!el) return false;
+                el.click();
                 return true;
             }""",
-            [text, exact],
+            [text, exact, index],
         )
         if clicked:
             page.wait_for_timeout(700)
@@ -56,6 +57,15 @@ def click_text(page, text, exact=False, timeout=15000):
         page.wait_for_timeout(500)
     raise RuntimeError(f"elemen semantics tidak ditemukan: {text!r}; "
                        f"yang ada: {semantics_texts(page)[:40]}")
+
+
+def wait_snackbar_gone(page, timeout=20000):
+    deadline = time.time() + timeout / 1000
+    while time.time() < deadline:
+        if not any("masuk ke keranjang" in t for t in semantics_texts(page)):
+            return
+        page.wait_for_timeout(600)
+    print("peringatan: SnackBar masih tampil", flush=True)
 
 
 def scroll_down(page, pixels):
@@ -99,15 +109,15 @@ def main():
 
         # 2. Katalog terfilter kategori Laptop.
         click_text(page, "Laptop", exact=True)
-        scroll_down(page, 700)
+        scroll_down(page, 980)
         shot(page, "02-katalog-kategori.png")
 
         # Tambah dua produk laptop ke keranjang.
-        click_text(page, "+ Keranjang")
-        page.wait_for_timeout(4500)  # tunggu SnackBar hilang
+        click_text(page, "+ Keranjang", index=0)
+        wait_snackbar_gone(page)
         scroll_down(page, 350)
-        click_text(page, "+ Keranjang")
-        page.wait_for_timeout(4500)
+        click_text(page, "+ Keranjang", index=1)
+        wait_snackbar_gone(page)
 
         # 3. Keranjang belanja.
         scroll_down(page, -3000)
@@ -124,8 +134,15 @@ def main():
         shot(page, "04-checkout.png")
 
         # 5. Pesanan berhasil.
-        click_text(page, "Pesan Sekarang")
-        page.wait_for_timeout(1500)
+        scroll_down(page, 700)
+        wait_snackbar_gone(page)
+        for attempt in range(3):
+            click_text(page, "Pesan Sekarang")
+            page.wait_for_timeout(1500)
+            if any("Pesanan Berhasil" in t for t in semantics_texts(page)):
+                break
+            print(f"dialog belum muncul, percobaan {attempt + 1}", flush=True)
+            scroll_down(page, 300)
         shot(page, "05-pesanan-berhasil.png")
 
         browser.close()
