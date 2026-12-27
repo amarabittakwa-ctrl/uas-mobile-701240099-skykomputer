@@ -34,6 +34,13 @@ jobs:
           grep -n 'android:label' android/app/src/main/AndroidManifest.xml
           rm -rf test
 
+      - name: Generate Skykomputer launcher icon
+        run: |
+          pip install pillow
+          python3 tool/generate_android_icon.py
+          ls -lh android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          ls android/app/src/main/res/mipmap-anydpi-v26/
+
       - name: Install dependencies
         run: flutter pub get
 
