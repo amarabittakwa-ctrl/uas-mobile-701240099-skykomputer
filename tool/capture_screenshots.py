@@ -67,7 +67,7 @@ def scroll_down(page, pixels):
 def fill_field(page, label, value):
     """Isi TextField Flutter web lewat elemen input semantics-nya."""
     field = page.get_by_label(label)
-    field.first.click()
+    field.first.click(force=True)
     page.wait_for_timeout(400)
     page.keyboard.type(value, delay=25)
     page.wait_for_timeout(400)
@@ -85,15 +85,17 @@ def main():
         page.goto(URL, wait_until="load", timeout=60000)
         page.wait_for_timeout(9000)
 
-        # Aktifkan semantics supaya elemen bisa diklik berdasarkan teks.
-        placeholder = page.locator("flt-semantics-placeholder")
-        if placeholder.count():
-            placeholder.first.click(force=True)
-            page.wait_for_timeout(1500)
-        print("semantics:", semantics_texts(page)[:30], flush=True)
-
         # 1. Beranda (hero + pencarian).
         shot(page, "01-beranda.png")
+
+        # Aktifkan semantics supaya elemen bisa diklik berdasarkan teks.
+        # Placeholder berada di luar viewport, jadi klik lewat JavaScript.
+        page.evaluate(
+            "() => { const el = document.querySelector("
+            "'flt-semantics-placeholder'); if (el) el.click(); }"
+        )
+        page.wait_for_timeout(1500)
+        print("semantics:", semantics_texts(page)[:30], flush=True)
 
         # 2. Katalog terfilter kategori Laptop.
         click_text(page, "Laptop", exact=True)
