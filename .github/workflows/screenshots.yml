@@ -65,5 +65,11 @@ jobs:
             echo "Tidak ada perubahan screenshot."
           else
             git commit -m "Update app screenshots (mobile viewport) [skip ci]"
-            git push
+            for attempt in 1 2 3; do
+              if git push; then
+                break
+              fi
+              echo "Push ditolak (main bergerak), rebase lalu coba lagi..."
+              git pull --rebase origin main
+            done
           fi
