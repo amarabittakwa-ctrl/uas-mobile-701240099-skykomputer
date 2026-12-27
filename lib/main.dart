@@ -336,6 +336,7 @@ class _HomePageState extends State<HomePage> {
   String _selectedCategory = 'Semua';
   String _searchKeyword = '';
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _catalogKey = GlobalKey();
 
   // Keranjang disimpan sebagai pasangan id produk dan jumlahnya.
   // Contoh: {1: 2} artinya produk id 1 dipesan sebanyak 2.
@@ -358,16 +359,31 @@ class _HomePageState extends State<HomePage> {
       final bool matchesCategory =
           _selectedCategory == 'Semua' ||
           product.category == _selectedCategory;
-      final bool matchesSearch = product.name.toLowerCase().contains(
-        _searchKeyword.toLowerCase(),
-      );
+      final String keyword = _searchKeyword.toLowerCase();
+      final bool matchesSearch =
+          product.name.toLowerCase().contains(keyword) ||
+          product.category.toLowerCase().contains(keyword) ||
+          product.description.toLowerCase().contains(keyword);
       return matchesCategory && matchesSearch;
     }).toList();
   }
 
   void _addToCart(Product product) {
+    final int currentQuantity = _cart[product.id] ?? 0;
+    if (currentQuantity >= product.stock) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Stok ${product.name} hanya ${product.stock} unit',
+          ),
+        ),
+      );
+      return;
+    }
+
     setState(() {
-      _cart[product.id] = (_cart[product.id] ?? 0) + 1;
+      _cart[product.id] = currentQuantity + 1;
     });
 
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -399,11 +415,15 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _scrollToCatalog() {
-    _scrollController.animateTo(
-      560,
-      duration: const Duration(milliseconds: 450),
-      curve: Curves.easeOut,
-    );
+    final BuildContext? catalogContext = _catalogKey.currentContext;
+    if (catalogContext != null) {
+      Scrollable.ensureVisible(
+        catalogContext,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeOut,
+        alignment: 0.02,
+      );
+    }
   }
 
   @override
@@ -572,6 +592,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 26),
               SectionHeader(
+                key: _catalogKey,
                 eyebrow: 'KATALOG',
                 title: 'Produk pilihan',
                 trailing: '${_filteredProducts.length} produk',
@@ -1014,14 +1035,18 @@ class ProductCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  lowStock
-                      ? 'Stok menipis: ${product.stock}'
-                      : 'Stok tersedia: ${product.stock}',
-                  style: TextStyle(
-                    color: stockColor,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    lowStock
+                        ? 'Stok menipis: ${product.stock}'
+                        : 'Stok tersedia: ${product.stock}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: stockColor,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -1033,9 +1058,16 @@ class ProductCard extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onAddToCart,
               icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
-              label: const Text('+ Keranjang'),
+              label: const Text(
+                '+ Keranjang',
+                maxLines: 1,
+                style: TextStyle(fontSize: 14),
+              ),
               style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 12,
+                ),
               ),
             ),
           ),
@@ -1085,8 +1117,19 @@ class _CartPageState extends State<CartPage> {
   }
 
   void _changeQuantity(Product product, int change) {
+    final int newQuantity = (widget.cart[product.id] ?? 0) + change;
+    if (newQuantity > product.stock) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Stok ${product.name} hanya ${product.stock} unit',
+          ),
+        ),
+      );
+      return;
+    }
     setState(() {
-      final int newQuantity = (widget.cart[product.id] ?? 0) + change;
       if (newQuantity <= 0) {
         widget.cart.remove(product.id);
       } else {
@@ -1308,6 +1351,10 @@ class _CartPageState extends State<CartPage> {
                                       children: [
                                         IconButton(
                                           tooltip: 'Kurangi',
+                                          constraints: const BoxConstraints(
+                                            minWidth: 44,
+                                            minHeight: 44,
+                                          ),
                                           onPressed: () =>
                                               _changeQuantity(product, -1),
                                           icon: const Icon(
@@ -1324,6 +1371,10 @@ class _CartPageState extends State<CartPage> {
                                         ),
                                         IconButton(
                                           tooltip: 'Tambah',
+                                          constraints: const BoxConstraints(
+                                            minWidth: 44,
+                                            minHeight: 44,
+                                          ),
                                           onPressed: () =>
                                               _changeQuantity(product, 1),
                                           icon: const Icon(
@@ -1376,8 +1427,15 @@ class _CartPageState extends State<CartPage> {
                                 prefixIcon: Icon(Icons.phone_outlined),
                               ),
                               validator: (String? value) {
-                                if (value == null || value.trim().isEmpty) {
+                                final String phone = (value ?? '')
+                                    .replaceAll(RegExp(r'[\s-]'), '');
+                                if (phone.isEmpty) {
                                   return 'Nomor WhatsApp wajib diisi';
+                                }
+                                if (!RegExp(r'^\+?[0-9]{9,15}$')
+                                    .hasMatch(phone)) {
+                                  return 'Nomor WhatsApp tidak valid '
+                                      '(9-15 digit angka)';
                                 }
                                 return null;
                               },
@@ -1469,13 +1527,20 @@ class _CartPageState extends State<CartPage> {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          Text(
-                            formatRupiah(_totalPrice),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.4,
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                formatRupiah(_totalPrice),
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.4,
+                                ),
+                              ),
                             ),
                           ),
                         ],
