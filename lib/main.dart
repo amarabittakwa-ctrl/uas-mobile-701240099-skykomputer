@@ -399,6 +399,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _openCart() async {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
