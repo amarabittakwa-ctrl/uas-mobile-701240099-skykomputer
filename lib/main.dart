@@ -851,7 +851,7 @@ class _FeatureRow extends StatelessWidget {
                 return Padding(
                   padding: const EdgeInsets.only(right: 12),
                   child: SizedBox(
-                    width: 190,
+                    width: 224,
                     child: _FeatureCard(feature: feature),
                   ),
                 );
