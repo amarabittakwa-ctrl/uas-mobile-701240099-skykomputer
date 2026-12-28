@@ -91,7 +91,7 @@ Pengujian tampilan dan alur dilakukan pada viewport HP 390x844: filter kategori 
 ## Tautan
 
 - APK release v1.0.0: https://github.com/amarabittakwa-ctrl/uas-mobile-701240099-skykomputer/releases/tag/v1.0.0
-- Video penjelasan: _ditambahkan setelah video diunggah_
+- Video penjelasan: https://youtu.be/4rct3o2_llQ
 
 ## Catatan data contoh / simulasi
 
