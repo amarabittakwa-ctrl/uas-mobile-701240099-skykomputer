@@ -77,6 +77,17 @@ flutter analyze
 - `tool/capture_screenshots.py` — mengambil screenshot aplikasi pada viewport HP
 - `.github/workflows/` — workflow build APK release, deploy GitHub Pages, dan screenshot
 
+## Cara install APK di HP Android
+
+1. Buka tautan APK release v1.0.0 pada bagian Tautan di bawah.
+2. Unduh berkas `Skykomputer_701240099_v1.0.0.apk` (APK release, bukan debug).
+3. Buka berkas yang sudah diunduh, lalu izinkan install dari sumber ini bila Android memintanya.
+4. Setelah terinstall, buka aplikasi **Skykomputer** dari daftar aplikasi. Aplikasi langsung bisa dipakai tanpa login.
+
+## Pengujian singkat
+
+Pengujian tampilan dan alur dilakukan pada viewport HP 390x844: filter kategori Laptop menampilkan 2 produk, keranjang ASUS + Lenovo menghasilkan total Rp 15.498.000, dan checkout dengan data valid sampai ke dialog pesanan berhasil. Pemeriksaan kode (`flutter analyze`) dan build web berjalan hijau pada workflow GitHub Actions untuk commit final aplikasi. Tabel pengujian lengkap ada di laporan PDF.
+
 ## Tautan
 
 - APK release v1.0.0: https://github.com/amarabittakwa-ctrl/uas-mobile-701240099-skykomputer/releases/tag/v1.0.0
